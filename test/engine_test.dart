@@ -58,6 +58,11 @@ void main() {
     expect(dateDiff(DateTime(2026, 6, 15), DateTime(1990, 6, 14)), (36, 0, 1));
   });
 
+  test('pusula gerçek kuzey: WMM2025 sapması (İstanbul doğu, New York batı)', () {
+    expect(magneticDeclination(41.01, 28.98, DateTime(2026, 11, 28)), closeTo(6.08, 0.05));
+    expect(magneticDeclination(40.71, -74.0, DateTime(2026, 11, 28)), closeTo(-12.46, 0.05));
+  });
+
   test('ek kur kaynağı: üç harfli kodlar büyük harfe, geçersizler atılır', () {
     final r = parseExtraRates('{"date":"2026-11-27","eur":{"sar":4.37,"aed":4.28,"1inch":3.1,"usd":1.16,"zzz":0,"bad":"x"}}');
     expect(r['SAR'], 4.37);

@@ -8,6 +8,7 @@ export 'src/tools/bt_finder.dart' show btDistance, btWarmth, RssiSmoother;
 export 'src/tools/ir.dart' show IrFrame, IrProtocol, IrProfile, irNec, irSamsung, irSony12, irRc5, irEncode, irLimits, kIrProfiles, kIrButtons;
 export 'src/tools/sound_finder.dart' show SoundFinderDetector, SpectrumFft, finderAlarmWav;
 export 'src/registry.dart';
+export 'src/wmm.dart' show magneticDeclination;
 export 'src/tools/calc.dart' show toRoman, fromRoman;
 export 'src/tools/convert.dart' show dateDiff;
 export 'src/tools/filter.dart' show kelvinColor, filterColor, filterAlpha;

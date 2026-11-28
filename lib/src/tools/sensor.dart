@@ -11,6 +11,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 import 'package:studio_core/apps/apps.dart';
 
 import '../common.dart';
+import '../wmm.dart';
 
 double _deg(double r) => r * 180 / math.pi;
 
@@ -30,11 +31,47 @@ class _CompassToolState extends State<CompassTool> {
   double? _heading;
   double _smooth = 0;
 
+  /// Gerçek kuzey: konumdan bir kez hesaplanan manyetik sapma (yalnız sapma
+  /// saklanır, konum saklanmaz).
+  bool _true = false;
+  double? _decl;
+
+  ToolContext get t => widget.t;
+
   @override
   void initState() {
     super.initState();
     _acc.start(() => accelerometerEventStream(samplingPeriod: SensorInterval.uiInterval), (_) {}, _changed);
     _mag.start(() => magnetometerEventStream(samplingPeriod: SensorInterval.uiInterval), (_) => _update(), _changed);
+    t.store.readBool('true_north').then((v) async {
+      final d = double.tryParse(await t.store.read('decl') ?? '');
+      if (mounted) setState(() {
+        _true = v && d != null;
+        _decl = d;
+      });
+    });
+  }
+
+  Future<void> _setTrue(bool v) async {
+    if (!v) {
+      setState(() => _true = false);
+      await t.store.writeBool('true_north', false);
+      return;
+    }
+    if (!await _locationReady(context, t)) return;
+    try {
+      final p = await Geolocator.getLastKnownPosition() ??
+          await Geolocator.getCurrentPosition(
+              locationSettings: const LocationSettings(accuracy: LocationAccuracy.low, timeLimit: Duration(seconds: 15)));
+      final d = magneticDeclination(p.latitude, p.longitude, DateTime.now());
+      if (!mounted) return;
+      setState(() {
+        _decl = d;
+        _true = true;
+      });
+      await t.store.write('decl', d.toStringAsFixed(2));
+      await t.store.writeBool('true_north', true);
+    } catch (_) {/* konum alınamadı: manyetik kuzeyde kalır */}
   }
 
   void _changed() {
@@ -76,10 +113,10 @@ class _CompassToolState extends State<CompassTool> {
 
   @override
   Widget build(BuildContext context) {
-    final t = widget.t;
     if (_mag.available == false || _acc.available == false) return ToolList(children: [notAvailable(t)]);
-    final h = _heading;
     final names = Ls(t, 'cardinals');
+    final hm = _heading, d = _decl;
+    final h = hm == null ? null : (_true && d != null ? ((hm + d) % 360 + 360) % 360 : hm);
     String dir(double d) {
       const combos = [
         [0], [0, 1], [1], [2, 1], [2], [2, 3], [3], [0, 3],
@@ -103,6 +140,17 @@ class _CompassToolState extends State<CompassTool> {
         ),
       ),
       BigReadout(h == null ? '…' : '${h.round()}°', caption: h == null ? null : dir(h)),
+      AppPanel(
+        child: SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(L(t, 'true_north')),
+          subtitle: _true && d != null
+              ? Text('${d.abs().toStringAsFixed(1)}° ${d >= 0 ? names[1] : names[3]}', style: const TextStyle(color: Colors.white60))
+              : null,
+          value: _true,
+          onChanged: _setTrue,
+        ),
+      ),
       AppInfoCard(L(t, 'calib8'), icon: Icons.all_inclusive_rounded),
     ]);
   }
