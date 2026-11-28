@@ -387,8 +387,8 @@ class _AlarmToolState extends State<AlarmTool> {
     await _rescheduleAll();
   }
 
-  /// Tekrarlı alarmlar 30 gün ilerisine kadar tek tek planlanır; araç her
-  /// açıldığında yenilenir.
+  /// Tekrarlı alarmlar sistemde haftalık/günlük tekrar olarak kurulur; bu
+  /// olmazsa 30 gün ilerisine kadar tek tek planlanır (araç açıldıkça yenilenir).
   Future<void> _rescheduleAll() async {
     if (!Notify.supported) return;
     final now = DateTime.now();
@@ -398,6 +398,24 @@ class _AlarmToolState extends State<AlarmTool> {
       }
       if (!a.on) continue;
       final times = a.upcoming(now);
+      final title = a.label.isEmpty ? '⏰ ${two(a.hour)}:${two(a.minute)}' : a.label;
+      // Tekrarlı alarm: her seçili gün için haftalık (hepsi seçiliyse günlük)
+      // kalıcı tekrar; iOS'un 64 bekleyen bildirim sınırına da takılmaz.
+      if (a.days.isNotEmpty && times.isNotEmpty) {
+        var ok = true;
+        if (a.days.length == 7) {
+          ok = await Notify.scheduleRepeating(8000 + a.id * _slots, title, '${two(a.hour)}:${two(a.minute)}', times.first);
+        } else {
+          for (final wd in a.days) {
+            final first = times.where((d) => d.weekday == wd).firstOrNull;
+            if (first == null) continue;
+            ok = ok &&
+                await Notify.scheduleRepeating(8000 + a.id * _slots + wd, title, '${two(a.hour)}:${two(a.minute)}', first,
+                    weekly: true);
+          }
+        }
+        if (ok) continue;
+      }
       for (var k = 0; k < times.length && k < _slots; k++) {
         await Notify.schedule(8000 + a.id * _slots + k, a.label.isEmpty ? '⏰ ${two(a.hour)}:${two(a.minute)}' : a.label,
             '${two(a.hour)}:${two(a.minute)}', times[k]);
