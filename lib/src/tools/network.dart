@@ -13,6 +13,7 @@ import 'package:studio_core/apps/apps.dart';
 
 import '../common.dart';
 import '../platform/net.dart';
+import '../fold.dart';
 
 // ------------------------------------------------------------ alt ağ
 
@@ -275,8 +276,8 @@ class _NetworkToolState extends State<NetworkTool> {
   }
 
   List<Widget> _ports() {
-    final q = _portQ.text.trim().toLowerCase();
-    final l = kPorts.where((p) => q.isEmpty || '${p.$1}'.contains(q) || p.$3.toLowerCase().contains(q)).toList();
+    final q = _portQ.text.trim().folded;
+    final l = kPorts.where((p) => q.isEmpty || '${p.$1}'.contains(q) || p.$3.folded.contains(q)).toList();
     return [
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),

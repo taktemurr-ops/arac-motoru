@@ -14,6 +14,7 @@ import 'package:studio_core/apps/apps.dart';
 
 import '../common.dart';
 import '../platform/files.dart';
+import '../fold.dart';
 import 'device.dart' show bytes;
 
 enum ArcKind { zip, tar, gzip, bzip2, xz, sevenZip, rar, unknown }
@@ -359,7 +360,7 @@ class _ArchiveToolState extends State<ArchiveTool> {
   Widget build(BuildContext context) {
     final shown = _filter.isEmpty
         ? _entries
-        : _entries.where((e) => e.path.toLowerCase().contains(_filter.toLowerCase())).toList();
+        : _entries.where((e) => e.path.folded.contains(_filter.folded)).toList();
     final total = _entries.fold<int>(0, (a, e) => a + e.size);
     return ToolList(children: [
       Padding(

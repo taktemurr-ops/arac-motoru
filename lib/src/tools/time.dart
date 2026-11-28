@@ -12,6 +12,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../common.dart';
 import '../platform/notify.dart';
+import '../fold.dart';
 
 String two(int v) => v.toString().padLeft(2, '0');
 
@@ -618,7 +619,7 @@ class _ZonePickerState extends State<_ZonePicker> {
 
   @override
   Widget build(BuildContext context) {
-    final list = [for (final z in widget.all) if (z.toLowerCase().contains(_q.toLowerCase())) z];
+    final list = [for (final z in widget.all) if (z.folded.contains(_q.folded)) z];
     return AlertDialog(
       title: TextField(
         autofocus: true,
