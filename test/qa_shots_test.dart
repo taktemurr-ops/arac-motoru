@@ -71,6 +71,7 @@ Future<AppServices> _open(WidgetTester t, AppTool tool, String lang, Size size, 
   await t.pumpWidget(RepaintBoundary(
     key: _key,
     child: MaterialApp(
+      key: UniqueKey(),
       debugShowCheckedModeBanner: false,
       locale: Locale(lang),
       supportedLocales: const [Locale('tr'), Locale('ar'), Locale('ja'), Locale('en')],
