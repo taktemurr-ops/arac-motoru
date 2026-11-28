@@ -800,7 +800,7 @@ class _AgeToolState extends State<AgeTool> {
     final t = widget.t;
     final a = DateUtils.dateOnly(_a), b = DateUtils.dateOnly(_b);
     final (y, m, d) = dateDiff(a, b);
-    final days = b.difference(a).inDays.abs();
+    final days = (b.difference(a).inHours / 24).round().abs();
     var next = DateTime(b.year, a.month, a.day);
     if (!next.isAfter(b)) next = DateTime(b.year + 1, a.month, a.day);
     return ToolList(children: [
@@ -825,7 +825,7 @@ class _AgeToolState extends State<AgeTool> {
           AppResult(label: L(t, 'weeks'), value: '${days ~/ 7}', lang: t.lang),
           AppResult(label: L(t, 'months'), value: '${y * 12 + m}', lang: t.lang),
           AppResult(label: L(t, 'hours'), value: '${days * 24}', lang: t.lang),
-          AppResult(label: L(t, 'next_birthday'), value: '${next.difference(b).inDays} ${L(t, 'days')}', lang: t.lang),
+          AppResult(label: L(t, 'next_birthday'), value: '${(next.difference(b).inHours / 24).round()} ${L(t, 'days')}', lang: t.lang),
         ]),
       ),
     ]);

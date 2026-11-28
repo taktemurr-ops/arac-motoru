@@ -556,7 +556,7 @@ class _SeveranceToolState extends State<SeveranceTool> {
 
   @override
   Widget build(BuildContext context) {
-    final days = DateUtils.dateOnly(_end).difference(DateUtils.dateOnly(_start)).inDays + 1;
+    final days = (DateUtils.dateOnly(_end).difference(DateUtils.dateOnly(_start)).inHours / 24).round() + 1;
     final years = days / 365;
     final monthly = (parseNumber(_gross.text) ?? 0.0) + (parseNumber(_extras.text) ?? 0.0);
     final cap = parseNumber(_ceiling.text) ?? _ceilingFor(_end);
