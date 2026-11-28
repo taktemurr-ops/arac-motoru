@@ -384,7 +384,7 @@ class _TireToolState extends State<TireTool> {
   Widget build(BuildContext context) {
     final t = widget.t;
     final da = _diam(_a), db = _diam(_b);
-    String mm(double? v) => v == null ? '—' : '${v.toStringAsFixed(1)} mm';
+    String mm(double? v) => v == null ? '—' : '${v.toStringAsFixed(1).dec} mm';
     return ToolList(children: [
       _inputs(_a, L(t, 'current_tire')),
       _inputs(_b, L(t, 'new_tire')),
@@ -396,7 +396,7 @@ class _TireToolState extends State<TireTool> {
           AppResult(label: '⌀ × π (2)', value: mm(db == null ? null : db * math.pi), lang: t.lang),
           AppResult(
             label: L(t, 'speedo'),
-            value: da == null || db == null ? '—' : '${(100 * db / da).toStringAsFixed(1)} km/h',
+            value: da == null || db == null ? '—' : '${(100 * db / da).toStringAsFixed(1).dec} km/h',
             lang: t.lang,
             big: true,
           ),
@@ -444,10 +444,10 @@ class _FuelToolState extends State<FuelTool> {
       ),
       AppPanel(
         child: Column(children: [
-          AppResult(label: L(t, 'consumption'), value: l100 == null ? '—' : '${l100.toStringAsFixed(2)} L/100 km', lang: t.lang, big: true),
-          AppResult(label: 'km/L', value: l100 == null ? '—' : (100 / l100).toStringAsFixed(2), lang: t.lang),
-          AppResult(label: 'mpg (US)', value: l100 == null ? '—' : (235.214583 / l100).toStringAsFixed(2), lang: t.lang),
-          AppResult(label: 'mpg (UK)', value: l100 == null ? '—' : (282.480936 / l100).toStringAsFixed(2), lang: t.lang),
+          AppResult(label: L(t, 'consumption'), value: l100 == null ? '—' : '${l100.toStringAsFixed(2).dec} L/100 km', lang: t.lang, big: true),
+          AppResult(label: 'km/L', value: l100 == null ? '—' : (100 / l100).toStringAsFixed(2).dec, lang: t.lang),
+          AppResult(label: 'mpg (US)', value: l100 == null ? '—' : (235.214583 / l100).toStringAsFixed(2).dec, lang: t.lang),
+          AppResult(label: 'mpg (UK)', value: l100 == null ? '—' : (282.480936 / l100).toStringAsFixed(2).dec, lang: t.lang),
           AppResult(label: L(t, 'trip_cost'), value: f == null || p == null ? '—' : formatNumber(f * p, digits: 2), lang: t.lang),
           AppResult(
               label: '${L(t, 'trip_cost')} / 100 km',

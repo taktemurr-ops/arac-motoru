@@ -62,6 +62,31 @@ class ArcPasswordNeeded implements Exception {
   const ArcPasswordNeeded();
 }
 
+/// Açılmış içerik sınırı aşıyor (sıkıştırma bombasına karşı): toplam açık
+/// boyut [kArcMaxOut]'u ya da sıkıştırma oranı [kArcMaxRatio]'yu aşarsa.
+class ArcTooLarge implements Exception {
+  const ArcTooLarge();
+}
+
+/// Açılmış içeriğin en fazla boyutu (bayt) ve en yüksek sıkıştırma oranı.
+const int kArcMaxOut = 300 * 1024 * 1024;
+const int kArcMaxRatio = 1000;
+const int kArcMaxEntries = 20000;
+
+int _outLimit(int packed) => (packed * kArcMaxRatio + 1024 * 1024).clamp(0, kArcMaxOut);
+
+/// Arşivdeki girdilerin bildirilen açık boyutları sınırı aşıyor mu?
+void _checkSizes(Archive a, int packed) {
+  var total = 0, n = 0;
+  final limit = _outLimit(packed);
+  for (final f in a) {
+    if (!f.isFile) continue;
+    n++;
+    total += f.size < 0 ? 0 : f.size;
+    if (n > kArcMaxEntries || total > limit) throw const ArcTooLarge();
+  }
+}
+
 /// Desteklenmeyen biçim (7z, RAR ya da tanınmayan).
 class ArcUnsupported implements Exception {
   final ArcKind kind;
@@ -89,10 +114,13 @@ List<ArcEntry> openArchive(Uint8List bytes, String name, {String? password}) {
     case ArcKind.zip:
       try {
         final a = ZipDecoder().decodeBytes(bytes, password: password);
+        _checkSizes(a, bytes.length);
         final out = _fromArchive(a);
         // Parolalı girişler okunurken hata verir: ilkini deneyerek erken yakala.
         if (out.isNotEmpty) out.first.read();
         return out;
+      } on ArcTooLarge {
+        rethrow;
       } catch (e) {
         if ('$e'.toLowerCase().contains('password') || '$e'.toLowerCase().contains('encrypt')) {
           throw const ArcPasswordNeeded();
@@ -100,19 +128,31 @@ List<ArcEntry> openArchive(Uint8List bytes, String name, {String? password}) {
         rethrow;
       }
     case ArcKind.tar:
-      return _fromArchive(TarDecoder().decodeBytes(bytes));
+      final a = TarDecoder().decodeBytes(bytes);
+      _checkSizes(a, bytes.length);
+      return _fromArchive(a);
     case ArcKind.gzip:
     case ArcKind.bzip2:
     case ArcKind.xz:
       {
-      final Uint8List inner = kind == ArcKind.gzip
-          ? GZipDecoder().decodeBytes(bytes)
-          : kind == ArcKind.bzip2
-              ? BZip2Decoder().decodeBytes(bytes)
-              : XZDecoder().decodeBytes(bytes);
+      // Açılan veri, sınıra gelince durdurulur (bellek tükenmesin).
+      final max = _outLimit(bytes.length);
+      final Uint8List inner;
+      try {
+        inner = kind == ArcKind.gzip
+            ? GZipDecoder().decodeBytes(bytes, maxOutputSize: max)
+            : kind == ArcKind.bzip2
+                ? BZip2Decoder().decodeBytes(bytes, maxOutputSize: max)
+                : XZDecoder().decodeBytes(bytes, maxOutputSize: max);
+      } on ArchiveLimitException {
+        throw const ArcTooLarge();
+      }
+      if (inner.length > max) throw const ArcTooLarge();
       final innerName = _strip(name, const ['.tgz', '.tbz2', '.tbz', '.txz', '.gz', '.bz2', '.xz']);
       if (sniffArchive(inner, innerName) == ArcKind.tar || RegExp(r'\.t(gz|bz2?|xz)$').hasMatch(name.toLowerCase())) {
-        return _fromArchive(TarDecoder().decodeBytes(inner));
+        final a = TarDecoder().decodeBytes(inner);
+        _checkSizes(a, bytes.length);
+        return _fromArchive(a);
       }
       final single = safeArchivePath(innerName.split('/').last);
       return [ArcEntry(single.isEmpty ? 'file' : single, inner.length, () => inner)];
@@ -209,6 +249,8 @@ class _ArchiveToolState extends State<ArchiveTool> {
       final pw = await _askPassword(password != null);
       if (pw != null) await _decode(pw);
       return;
+    } on ArcTooLarge {
+      if (mounted) setState(() => _error = L(t, 'arc_too_big'));
     } on ArcUnsupported catch (u) {
       if (mounted) {
         setState(() => _error = u.kind == ArcKind.sevenZip || u.kind == ArcKind.rar ? L(t, 'arc_7z') : L(t, 'arc_unknown'));

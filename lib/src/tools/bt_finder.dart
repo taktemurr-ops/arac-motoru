@@ -222,7 +222,7 @@ class _BtFinderToolState extends State<BtFinderTool> {
               Text(tr > 0 ? L(t, 'bt_closer') : L(t, 'bt_farther')),
             ]),
           if (v != null && !lost)
-            Text('≈ ${btDistance(v.round()).toStringAsFixed(1)} m', style: const TextStyle(color: Colors.white70)),
+            Text('≈ ${btDistance(v.round()).toStringAsFixed(1).dec} m', style: const TextStyle(color: Colors.white70)),
           SwitchListTile(
             title: Text(L(t, 'bt_beep')),
             value: _beep,
@@ -281,7 +281,7 @@ class _BtFinderToolState extends State<BtFinderTool> {
           ListTile(
             leading: Icon(d.bonded ? Icons.headphones_rounded : Icons.bluetooth_rounded),
             title: Text(_name(d), maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: Text('${d.rssi} dBm · ≈ ${btDistance(d.rssi).toStringAsFixed(1)} m${d.bonded ? ' · ${L(t, 'bt_paired')}' : ''}'),
+            subtitle: Text('${d.rssi} dBm · ≈ ${btDistance(d.rssi).toStringAsFixed(1).dec} m${d.bonded ? ' · ${L(t, 'bt_paired')}' : ''}'),
             trailing: _bars(d.rssi),
             onTap: () {
               setState(() {

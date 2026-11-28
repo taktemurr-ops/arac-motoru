@@ -145,7 +145,7 @@ class _CompassToolState extends State<CompassTool> {
           contentPadding: EdgeInsets.zero,
           title: Text(L(t, 'true_north')),
           subtitle: _true && d != null
-              ? Text('${d.abs().toStringAsFixed(1)}° ${d >= 0 ? names[1] : names[3]}', style: const TextStyle(color: Colors.white60))
+              ? Text('${d.abs().toStringAsFixed(1).dec}° ${d >= 0 ? names[1] : names[3]}', style: const TextStyle(color: Colors.white60))
               : null,
           value: _true,
           onChanged: _setTrue,
@@ -247,7 +247,7 @@ class _LevelToolState extends State<LevelTool> {
           child: CustomPaint(painter: _BubblePainter(-_x, _y, level ? Colors.greenAccent : s.accent)),
         ),
       ),
-      BigReadout(level ? L(t, 'level_ok') : '${_x.abs().toStringAsFixed(1)}° · ${_y.abs().toStringAsFixed(1)}°'),
+      BigReadout(level ? L(t, 'level_ok') : '${_x.abs().toStringAsFixed(1).dec}° · ${_y.abs().toStringAsFixed(1).dec}°'),
     ]);
   }
 }
@@ -322,7 +322,7 @@ class _RulerToolState extends State<RulerTool> {
         }),
       ),
       if (_mark != null)
-        Text('${(_mark! / _pxPerMm / 10).toStringAsFixed(2)} cm  ·  ${(_mark! / _pxPerMm / 25.4).toStringAsFixed(2)} in',
+        Text('${(_mark! / _pxPerMm / 10).toStringAsFixed(2).dec} cm  ·  ${(_mark! / _pxPerMm / 25.4).toStringAsFixed(2).dec} in',
             style: TextStyle(color: s.number, fontSize: 22, fontWeight: FontWeight.w800)),
       if (_calib) ...[
         Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text(L(t, 'card_hint'))),
@@ -478,7 +478,7 @@ class _GpsToolState extends State<GpsTool> {
     super.dispose();
   }
 
-  String _speed(double ms) => _mph ? (ms * 2.236936).toStringAsFixed(1) : (ms * 3.6).toStringAsFixed(1);
+  String _speed(double ms) => _mph ? (ms * 2.236936).toStringAsFixed(1).dec : (ms * 3.6).toStringAsFixed(1).dec;
 
   @override
   Widget build(BuildContext context) {
@@ -517,7 +517,7 @@ class _GpsToolState extends State<GpsTool> {
           ),
           AppResult(
             label: L(t, 'distance'),
-            value: _mph ? '${(_dist / 1609.344).toStringAsFixed(2)} mi' : '${(_dist / 1000).toStringAsFixed(2)} km',
+            value: _mph ? '${(_dist / 1609.344).toStringAsFixed(2).dec} mi' : '${(_dist / 1000).toStringAsFixed(2).dec} km',
             lang: t.lang,
           ),
           if (p != null) AppResult(label: L(t, 'accuracy'), value: '± ${p.accuracy.toStringAsFixed(0)} m', lang: t.lang),
@@ -580,16 +580,16 @@ class _BarometerToolState extends State<BarometerTool> {
     final p = _w.last?.pressure;
     final alt = p == null ? null : 44330 * (1 - math.pow(p / _sea, 0.1903));
     return ToolList(children: [
-      BigReadout(p == null ? '…' : p.toStringAsFixed(1), unit: 'hPa', caption: L(t, 'c_pressure')),
+      BigReadout(p == null ? '…' : p.toStringAsFixed(1).dec, unit: 'hPa', caption: L(t, 'c_pressure')),
       if (p != null)
         AppPanel(
           child: Column(children: [
-            AppResult(label: 'mmHg', value: (p * 0.750062).toStringAsFixed(1), lang: t.lang),
-            AppResult(label: 'inHg', value: (p * 0.02953).toStringAsFixed(2), lang: t.lang),
-            AppResult(label: 'atm', value: (p / 1013.25).toStringAsFixed(4), lang: t.lang),
+            AppResult(label: 'mmHg', value: (p * 0.750062).toStringAsFixed(1).dec, lang: t.lang),
+            AppResult(label: 'inHg', value: (p * 0.02953).toStringAsFixed(2).dec, lang: t.lang),
+            AppResult(label: 'atm', value: (p / 1013.25).toStringAsFixed(4).dec, lang: t.lang),
             AppResult(label: '${L(t, 'altitude')} (≈)', value: '${alt!.toStringAsFixed(0)} m', lang: t.lang),
             Row(children: [
-              Text('P₀ ${_sea.toStringAsFixed(1)}'),
+              Text('P₀ ${_sea.toStringAsFixed(1).dec}'),
               Expanded(child: Slider(min: 950, max: 1060, value: _sea, onChanged: (v) => setState(() => _sea = v))),
             ]),
           ]),
@@ -642,12 +642,12 @@ class _VibrationToolState extends State<VibrationTool> {
     final t = widget.t;
     if (_w.available == false) return ToolList(children: [notAvailable(t)]);
     return ToolList(children: [
-      BigReadout(_now.toStringAsFixed(2), unit: 'm/s²'),
+      BigReadout(_now.toStringAsFixed(2).dec, unit: 'm/s²'),
       Sparkline(_hist, min: 0, height: 140),
       AppPanel(
         child: Column(children: [
-          AppResult(label: L(t, 'maximum'), value: '${_max.toStringAsFixed(2)} m/s²', lang: t.lang),
-          AppResult(label: 'g', value: (_now / 9.80665).toStringAsFixed(3), lang: t.lang),
+          AppResult(label: L(t, 'maximum'), value: '${_max.toStringAsFixed(2).dec} m/s²', lang: t.lang),
+          AppResult(label: 'g', value: (_now / 9.80665).toStringAsFixed(3).dec, lang: t.lang),
         ]),
       ),
       Padding(
@@ -793,7 +793,7 @@ class _AngleToolState extends State<AngleTool> {
           child: CustomPaint(painter: _ProtractorPainter(v, s.accent)),
         ),
       ),
-      BigReadout('${v.toStringAsFixed(1)}°'),
+      BigReadout('${v.toStringAsFixed(1).dec}°'),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(children: [

@@ -287,7 +287,7 @@ class _TunerToolState extends State<TunerTool> {
     final guitar = <(String, int)>[('E2', 40), ('A2', 45), ('D3', 50), ('G3', 55), ('B3', 59), ('E4', 64)];
     return ToolList(children: [
       if (f == null) AppInfoCard(L(t, 'listening'), icon: Icons.hearing_rounded),
-      BigReadout(note, unit: f == null ? '' : '${f.toStringAsFixed(1)} Hz'),
+      BigReadout(note, unit: f == null ? '' : '${f.toStringAsFixed(1).dec} Hz'),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24),
         child: SizedBox(

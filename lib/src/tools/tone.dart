@@ -156,7 +156,7 @@ class _ToneGenToolState extends State<ToneGenTool> {
     });
   }
 
-  String _fmt(double f) => f >= 100 ? f.round().toString() : f.toStringAsFixed(1);
+  String _fmt(double f) => f >= 100 ? f.round().toString() : f.toStringAsFixed(1).dec;
 
   double get _slider => (math.log(_freq.clamp(_minF, _maxF) / _minF) / math.log(_maxF / _minF)).clamp(0.0, 1.0);
 

@@ -26,7 +26,7 @@ String bytes(int b) {
     v /= 1024;
     i++;
   }
-  return '${v.toStringAsFixed(v < 10 ? 1 : 0)} ${u[i]}';
+  return '${v.toStringAsFixed(v < 10 ? 1 : 0).dec} ${u[i]}';
 }
 
 // ---------------------------------------------------------- dosya yöneticisi
@@ -276,8 +276,8 @@ class _DeviceInfoToolState extends State<DeviceInfoTool> {
           AppResult(label: 'dp', value: '${size.width.round()} × ${size.height.round()}', lang: t.lang),
           AppResult(
               label: 'px', value: '${(size.width * dpr).round()} × ${(size.height * dpr).round()}', lang: t.lang),
-          AppResult(label: 'DPR', value: dpr.toStringAsFixed(2), lang: t.lang),
-          AppResult(label: 'Aa', value: mq.textScaler.scale(1).toStringAsFixed(2), lang: t.lang),
+          AppResult(label: 'DPR', value: dpr.toStringAsFixed(2).dec, lang: t.lang),
+          AppResult(label: 'Aa', value: mq.textScaler.scale(1).toStringAsFixed(2).dec, lang: t.lang),
         ]),
       ),
       AppHeading(L(t, 'device'), icon: Icons.memory_rounded),

@@ -685,7 +685,7 @@ class _GpaToolState extends State<GpaTool> {
           }),
         ),
       ),
-      BigReadout(cr == 0 ? '—' : (sum / cr).toStringAsFixed(2), caption: L(t, 'gpa'), unit: '${formatNumber(cr)} ${L(t, 'credit')}'),
+      BigReadout(cr == 0 ? '—' : (sum / cr).toStringAsFixed(2).dec, caption: L(t, 'gpa'), unit: '${formatNumber(cr)} ${L(t, 'credit')}'),
       for (var i = 0; i < _rows.length; i++)
         AppPanel(
           child: Row(children: [

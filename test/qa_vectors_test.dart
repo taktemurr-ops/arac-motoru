@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:arac_motoru/arac_motoru.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:studio_core/apps/apps.dart';
 
 // Python zipfile/tarfile/gzip/bz2/lzma ve `zip -P` ile üretilmiş gerçek örnek arşivler.
 const _zip = 'UEsDBBQAAAgIAGq4fF3d+3tlEAAAAA4AAAAcAAAAa2xhc8O2ci/Fn2Fya8SxIMSfw7zEsMSxLnR4dPNNLcpITEpUSDm8J68yEQBQSwMEFAAAAAgAarh8XYMW3IwDAAAAAQAAAAsAAAAuLi9ldmlsLnR4dKsAAFBLAwQUAAAACABquHxdFSbb+wMAAAABAAAADQAAAC9hYnMvcGF0aC50eHSrBABQSwMEFAAAAAgAarh8Xa930mIDAAAAAQAAAAoAAABDOi93aW4udHh0qwIAUEsDBBQAAAAIAGq4fF0AAAAAAgAAAAAAAAAKAAAAZW1wdHlfZGlyLwMAUEsBAhQDFAAACAgAarh8Xd37e2UQAAAADgAAABwAAAAAAAAAAAAAAIABAAAAAGtsYXPDtnIvxZ9hcmvEsSDEn8O8xLDEsS50eHRQSwECFAMUAAAACABquHxdgxbcjAMAAAABAAAACwAAAAAAAAAAAAAAgAFKAAAALi4vZXZpbC50eHRQSwECFAMUAAAACABquHxdFSbb+wMAAAABAAAADQAAAAAAAAAAAAAAgAF2AAAAL2Ficy9wYXRoLnR4dFBLAQIUAxQAAAAIAGq4fF2vd9JiAwAAAAEAAAAKAAAAAAAAAAAAAACAAaQAAABDOi93aW4udHh0UEsBAhQDFAAAAAgAarh8XQAAAAACAAAAAAAAAAoAAAAAAAAAAAAQAP1BzwAAAGVtcHR5X2Rpci9QSwUGAAAAAAUABQAuAQAA+QAAAAAA';
@@ -13,6 +14,8 @@ const _tbz2 = 'QlpoOTFBWSZTWc/maowAAIx7gMuAAAJAAfeABCB6KF5ACAggAHQSiKaPQgaeo8j9U
 const _txz = '/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4Cf/AHtdADCLyEMN8WP3aTfuyzd/GXIVqY2SENBJWcwCGcl7G4CeOkk8n1C/UOt1a2PjEvQMlTY6hSssVftRDy8AXbK8Y7MU6VhmP7O0zD72gPVXimRbqUJkkaLzm3cT4qyGyGvkTFWwXSeT2dFOhupUpgaU0A2EXWGyU7BkWFDmAAAARG9MQAcLMuMAAZcBgFAAAB1Ds3+xxGf7AgAAAAAEWVo=';
 const _gz = 'H4sIAIkzC2sC/ytJzVZIyS+uTCzBYAAAD6KizBsAAAA=';
 const _pzip = 'UEsDBAoACQAAAG24fF2GjhiTGAAAAAwAAAAFABwAZy50eHRVVAkAA40zC2uNMwtrdXgLAAEEAAAAAAQAAAAAB4NBs1TH+wEenkApHowjpjIucoH2WgcnUEsHCIaOGJMYAAAADAAAAFBLAQIeAwoACQAAAG24fF2GjhiTGAAAAAwAAAAFABgAAAAAAAEAAACkgQAAAABnLnR4dFVUBQADjTMLa3V4CwABBAAAAAAEAAAAAFBLBQYAAAAAAQABAEsAAABnAAAAAAA=';
+const _bombBz2 = 'QlpoOTFBWSZTWegs7hwAoKDIAMAAAAIACCAAMMwFKaaBIE2EEgTxdyRThQkOgs7hwA==';
+const _bombZip = 'UEsDBBQAAAAIAEG9fF2GphA2BwAAAP///38FAAAAYS50eHTLSM3JyQcAUEsBAhQDFAAAAAgAQb18XYamEDYHAAAA////fwUAAAAAAAAAAAAAAIABAAAAAGEudHh0UEsFBgAAAAABAAEAMwAAACoAAAAAAA==';
 
 Uint8List _b(String s) => base64Decode(s);
 
@@ -146,5 +149,22 @@ void main() {
     expect(back.map((e) => e.path).toList(), ['rapor.pdf', 'rapor (2).pdf', 'x.txt']);
     expect(back[1].read(), [4, 5]);
     expect(utf8.decode(back[2].read()), 'ğ');
+  });
+
+  test('sıkıştırma bombası: 49 baytlık bz2 → 20 MB ve yalan boyutlu ZIP reddedilir', () {
+    expect(() => openArchive(_b(_bombBz2), 'bomba.bin.bz2'), throwsA(isA<ArcTooLarge>()));
+    expect(() => openArchive(_b(_bombZip), 'bomba.zip'), throwsA(isA<ArcTooLarge>()));
+    // Normal arşivler etkilenmez.
+    expect(openArchive(_b(_gz), 'not.txt.gz').single.path, 'not.txt');
+  });
+
+  test('hesap makinesi yerel ondalık ayırıcı (tr: virgül), giriş virgül ve nokta', () {
+    NumberLocale.lang = 'tr';
+    addTearDown(() => NumberLocale.lang = 'en');
+    expect(localizeDecimal(calc('1,5+1')), '2,5');
+    expect(localizeDecimal(calc('1.5+1')), '2,5');
+    expect(localizeDecimal(calc('1÷7×1e-9')), '1,428571429e-10');
+    expect(formatNumber(0.25), '0,25');
+    expect(parseNumber('1.250,75'), 1250.75);
   });
 }

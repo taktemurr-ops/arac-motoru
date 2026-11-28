@@ -340,7 +340,7 @@ class _MagnifierToolState extends State<MagnifierTool> {
                 },
               ),
             ),
-            Text('${_zoom.toStringAsFixed(1)}×'),
+            Text('${_zoom.toStringAsFixed(1).dec}×'),
             const SizedBox(width: 16),
           ]),
         Padding(
@@ -589,7 +589,7 @@ class _DistanceToolState extends State<DistanceTool> {
                   child: Text(L(t, _dist == null ? 'aim_base' : 'aim_top')),
                 ),
               ),
-              Positioned(bottom: 8, child: Text('${_angle.toStringAsFixed(1)}°', style: const TextStyle(fontSize: 18))),
+              Positioned(bottom: 8, child: Text('${_angle.toStringAsFixed(1).dec}°', style: const TextStyle(fontSize: 18))),
             ]),
           ),
         ),
@@ -600,8 +600,8 @@ class _DistanceToolState extends State<DistanceTool> {
               label: L(t, 'cam_height'),
               onChanged: (v) => t.store.write('h', v),
             ),
-            AppResult(label: L(t, 'distance'), value: _dist == null ? '—' : '${_dist!.toStringAsFixed(2)} m', lang: t.lang, big: true),
-            AppResult(label: L(t, 'height'), value: _height == null ? '—' : '${_height!.toStringAsFixed(2)} m', lang: t.lang, big: true),
+            AppResult(label: L(t, 'distance'), value: _dist == null ? '—' : '${_dist!.toStringAsFixed(2).dec} m', lang: t.lang, big: true),
+            AppResult(label: L(t, 'height'), value: _height == null ? '—' : '${_height!.toStringAsFixed(2).dec} m', lang: t.lang, big: true),
             TextButton(
               onPressed: () => setState(() {
                 _dist = null;

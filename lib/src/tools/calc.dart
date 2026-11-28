@@ -70,7 +70,7 @@ class _CalculatorToolState extends State<CalculatorTool> {
       _done = false;
       final v = Expr.tryEval(_expr, degrees: _deg);
       // Sıfıra bölme gibi tanımsız sonuçlar açıkça belirtilir.
-      _preview = _expr.isEmpty || v == null ? '' : (v.isFinite ? calcFormat(v) : L(t, 'invalid'));
+      _preview = _expr.isEmpty || v == null ? '' : (v.isFinite ? localizeDecimal(calcFormat(v)) : L(t, 'invalid'));
     });
   }
 
@@ -109,7 +109,7 @@ class _CalculatorToolState extends State<CalculatorTool> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
               onPressed: () => _press(k),
-              child: Text(k.replaceAll('(', ''), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+              child: Text(k == '.' ? NumberLocale.decimal : k.replaceAll('(', ''), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
             ),
           ),
         ),
@@ -119,7 +119,7 @@ class _CalculatorToolState extends State<CalculatorTool> {
     return ToolList(children: [
       AppPanel(
         child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          SelectableText(_expr.isEmpty ? '0' : _expr,
+          SelectableText(_expr.isEmpty ? '0' : localizeDecimal(_expr),
               textAlign: TextAlign.end, style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
           Text(_preview, style: TextStyle(color: s.number.withValues(alpha: 0.8), fontSize: 20)),
@@ -148,7 +148,7 @@ class _CalculatorToolState extends State<CalculatorTool> {
         for (final h in _history.take(10))
           ListTile(
             dense: true,
-            title: Text(h, style: const TextStyle(color: Colors.white70)),
+            title: Text(localizeDecimal(h), style: const TextStyle(color: Colors.white70)),
             onTap: () => setState(() => _expr = h.split(' = ').last),
           ),
         TextButton(

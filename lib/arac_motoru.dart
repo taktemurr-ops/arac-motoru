@@ -3,7 +3,7 @@
 library;
 
 export 'src/expr.dart' show Expr, ExprError, calcFormat;
-export 'src/tools/archive.dart' show ArcKind, ArcEntry, ArcPasswordNeeded, ArcUnsupported, sniffArchive, safeArchivePath, openArchive, makeZip;
+export 'src/tools/archive.dart' show ArcKind, ArcEntry, ArcPasswordNeeded, ArcUnsupported, ArcTooLarge, kArcMaxOut, kArcMaxRatio, sniffArchive, safeArchivePath, openArchive, makeZip;
 export 'src/tools/bt_finder.dart' show btDistance, btWarmth, RssiSmoother;
 export 'src/tools/ir.dart' show IrFrame, IrProtocol, IrProfile, irNec, irSamsung, irSony12, irRc5, irEncode, irLimits, kIrProfiles, kIrButtons;
 export 'src/tools/sound_finder.dart' show SoundFinderDetector, SpectrumFft, finderAlarmWav;
