@@ -109,7 +109,11 @@ class _CalculatorToolState extends State<CalculatorTool> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
               onPressed: () => _press(k),
-              child: Text(k == '.' ? NumberLocale.decimal : k.replaceAll('(', ''), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+              child: k == '⌫'
+                  ? const Icon(Icons.backspace_outlined)
+                  // "sin(" gibi tuşlarda parantez yazılmaz; "(" tuşunun kendisi görünür.
+                  : Text(k == '.' ? NumberLocale.decimal : (k.length > 1 && k.endsWith('(') ? k.substring(0, k.length - 1) : k),
+                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
             ),
           ),
         ),
@@ -120,9 +124,10 @@ class _CalculatorToolState extends State<CalculatorTool> {
       AppPanel(
         child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           SelectableText(_expr.isEmpty ? '0' : localizeDecimal(_expr),
-              textAlign: TextAlign.end, style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w600)),
+              textAlign: TextAlign.end,
+              textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
-          Text(_preview, style: TextStyle(color: s.number.withValues(alpha: 0.8), fontSize: 20)),
+          Text(_preview, textDirection: TextDirection.ltr, style: TextStyle(color: s.number.withValues(alpha: 0.8), fontSize: 20)),
         ]),
       ),
       if (widget.scientific)
@@ -135,20 +140,21 @@ class _CalculatorToolState extends State<CalculatorTool> {
             _press('');
           },
         ),
+      // Tuş takımı ve ifadeler RTL dillerde de soldan sağa (piyasadaki hesap makineleri gibi).
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Column(children: [
+        child: Directionality(textDirection: TextDirection.ltr, child: Column(children: [
           if (widget.scientific) for (final r in sci) Row(children: [for (final k in r) key(k)]),
           for (final r in basic) Row(children: [for (final k in r) key(k)]),
           if (!widget.scientific) Row(children: [key('⌫')]),
-        ]),
+        ])),
       ),
       if (_history.isNotEmpty) ...[
         AppHeading(L(t, 'history'), icon: Icons.history_rounded),
         for (final h in _history.take(10))
           ListTile(
             dense: true,
-            title: Text(localizeDecimal(h), style: const TextStyle(color: Colors.white70)),
+            title: Text(localizeDecimal(h), textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.white70)),
             onTap: () => setState(() => _expr = h.split(' = ').last),
           ),
         TextButton(
