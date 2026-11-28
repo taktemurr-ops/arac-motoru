@@ -6,6 +6,8 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
+import '../fold.dart';
+
 class AppFile {
   final String name;
   final String path;
@@ -33,7 +35,7 @@ class AppFiles {
           out.add(AppFile(name, e.path, await e.length()));
         }
       }
-      out.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      out.sort((a, b) => compareText(a.name, b.name));
       return out;
     } catch (_) {
       return const [];

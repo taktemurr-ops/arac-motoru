@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:studio_core/apps/apps.dart';
 
 import '../common.dart';
+import '../hilal.dart';
 
 // ------------------------------------------------------------------ birim
 
@@ -640,31 +641,52 @@ int _julianJdn(int y, int m, int d) {
   return (d - 4800 + m ~/ 10, m + 3 - 12 * (m ~/ 10), e - (153 * m + 2) ~/ 5 + 1);
 }
 
-// Tablo usulü Hicri takvim (Kuwait algoritmasıyla aynı aritmetik).
+// Hicri takvim: ay başları hilal görünürlüğünden (Diyanet ölçütü, bkz.
+// hilal.dart); tablo usulü (Kuwait) aritmetik yalnız yıl/ay sırası içindir.
 const _islamicEpoch = 1948440;
-int _hijriJdn(int y, int m, int d) =>
+int _tabJdn(int y, int m, int d) =>
     d + (29.5 * (m - 1)).ceil() + (y - 1) * 354 + ((3 + 11 * y) / 30).floor() + _islamicEpoch - 1;
 
-(int, int, int) _hijriFromJdn(int j) {
+(int, int) _tabYm(int j) {
   final y = ((30 * (j - _islamicEpoch) + 10646) / 10631).floor();
-  final m = math.min<int>(12, ((j - (29 + _hijriJdn(y, 1, 1))) / 29.5).ceil() + 1);
-  final d = j - _hijriJdn(y, m, 1) + 1;
-  return (y, m, d);
+  final m = math.min<int>(12, ((j - (29 + _tabJdn(y, 1, 1))) / 29.5).ceil() + 1);
+  return (y, m);
 }
 
-// Rumi: 1917'ye kadar Jülyen gün/ay, sonrasında Miladi gün/ay; yıl Mart'ta başlar.
+int _hijriJdn(int y, int m, int d) => hilalMonthStartJdn(hilalLunationOf(_tabJdn(y, m, 15))) + d - 1;
+
+(int, int, int) _hijriFromJdn(int j) {
+  final start = hilalMonthStartJdn(hilalLunationOf(j));
+  final (y, m) = _tabYm(start + 14);
+  return (y, m, j - start + 1);
+}
+
+// Rumi: 1917'ye kadar Jülyen gün/ay, sonrasında Miladi gün/ay; yıl 1917'ye kadar Mart'ta başlar.
 final int _rumiReform = _jdn(1917, 3, 1);
+
+// 1918'den itibaren Rumi yıl 1 Ocak'ta başlar (1 Ocak 1918 = 1 Kânunusani 1334).
+final int _rumiJanStart = _jdn(1918, 1, 1);
 
 (int, int, int) _rumiFromJdn(int j) {
   final (y, m, d) = j < _rumiReform ? _julianFromJdn(j) : _fromJdn(j);
-  return (m >= 3 ? y - 584 : y - 585, m, d);
+  return (m >= 3 || j >= _rumiJanStart ? y - 584 : y - 585, m, d);
 }
 
 int _rumiJdn(int ry, int m, int d) {
+  if (ry >= 1334) return _jdn(ry + 584, m, d);
   final y = m >= 3 ? ry + 584 : ry + 585;
   final g = _jdn(y, m, d);
   return g >= _rumiReform ? g : _julianJdn(y, m, d);
 }
+
+/// Miladi tarihin Rumi karşılığı (yıl, ay, gün).
+(int, int, int) rumiOf(int y, int m, int d) => _rumiFromJdn(_jdn(y, m, d));
+
+/// Rumi tarihin Miladi karşılığı (yıl, ay, gün).
+(int, int, int) gregorianOfRumi(int y, int m, int d) => _fromJdn(_rumiJdn(y, m, d));
+
+/// Miladi tarihin tablo usulü Hicri karşılığı (yıl, ay, gün).
+(int, int, int) hijriOf(int y, int m, int d) => _hijriFromJdn(_jdn(y, m, d));
 
 class CalendarTool extends StatefulWidget {
   final ToolContext t;

@@ -51,11 +51,11 @@ class _CalculatorToolState extends State<CalculatorTool> {
         case '=':
           final v = Expr.tryEval(_expr, degrees: _deg);
           if (v != null && v.isFinite) {
-            final line = '$_expr = ${formatNumber(v, digits: 10)}';
+            final line = '$_expr = ${calcFormat(v)}';
             _history.insert(0, line);
             if (_history.length > 30) _history = _history.sublist(0, 30);
             t.store.writeStrings('history', _history);
-            _expr = formatNumber(v, digits: 10);
+            _expr = calcFormat(v);
             _done = true;
             _preview = '';
             return;
@@ -70,7 +70,7 @@ class _CalculatorToolState extends State<CalculatorTool> {
       _done = false;
       final v = Expr.tryEval(_expr, degrees: _deg);
       // Sıfıra bölme gibi tanımsız sonuçlar açıkça belirtilir.
-      _preview = _expr.isEmpty || v == null ? '' : (v.isFinite ? formatNumber(v, digits: 10) : L(t, 'invalid'));
+      _preview = _expr.isEmpty || v == null ? '' : (v.isFinite ? calcFormat(v) : L(t, 'invalid'));
     });
   }
 

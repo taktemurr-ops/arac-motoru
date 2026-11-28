@@ -2,7 +2,7 @@
 /// ve merkez görünümü. İnce depolar (uyg-*) buradan tek bir araç alır.
 library;
 
-export 'src/expr.dart' show Expr, ExprError;
+export 'src/expr.dart' show Expr, ExprError, calcFormat;
 export 'src/tools/archive.dart' show ArcKind, ArcEntry, ArcPasswordNeeded, ArcUnsupported, sniffArchive, safeArchivePath, openArchive, makeZip;
 export 'src/tools/bt_finder.dart' show btDistance, btWarmth, RssiSmoother;
 export 'src/tools/ir.dart' show IrFrame, IrProtocol, IrProfile, irNec, irSamsung, irSony12, irRc5, irEncode, irLimits, kIrProfiles, kIrButtons;
@@ -10,7 +10,7 @@ export 'src/tools/sound_finder.dart' show SoundFinderDetector, SpectrumFft, find
 export 'src/registry.dart';
 export 'src/wmm.dart' show magneticDeclination;
 export 'src/tools/calc.dart' show toRoman, fromRoman;
-export 'src/tools/convert.dart' show dateDiff;
+export 'src/tools/convert.dart' show dateDiff, rumiOf, gregorianOfRumi, hijriOf;
 export 'src/tools/filter.dart' show kelvinColor, filterColor, filterAlpha;
 export 'src/tools/money.dart' show TrPayroll, PayMonth, parseExtraRates;
 export 'src/tools/network.dart' show Subnet, parseIpv4, ipv4, kPorts;

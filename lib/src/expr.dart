@@ -56,7 +56,9 @@ class Expr {
       var r = _term();
       // Hesap makinesi alışkanlığı: "200 + 10%" = 220, "200 − 10%" = 180.
       if (_termPct) r = v * r;
-      v = op == '+' ? v + r : v - r;
+      final sum = op == '+' ? v + r : v - r;
+      // Kayan nokta artığı: 0,1 + 0,2 − 0,3 = 5,55e-17 yerine 0.
+      v = sum != 0 && sum.abs() <= 1e-13 * math.max(v.abs(), r.abs()) ? 0.0 : sum;
     }
     return v;
   }
@@ -140,11 +142,11 @@ class Expr {
       final k = degrees ? math.pi / 180 : 1.0;
       switch (id) {
         case 'sin':
-          return math.sin(arg * k);
+          return _trig(arg, 0);
         case 'cos':
-          return math.cos(arg * k);
+          return _trig(arg, 1);
         case 'tan':
-          return math.tan(arg * k);
+          return _trig(arg, 2);
         case 'asin':
           return math.asin(arg) / k;
         case 'acos':
@@ -168,6 +170,26 @@ class Expr {
       throw ExprError(id);
     }
     throw ExprError(t.op ?? '?');
+  }
+
+  /// sin/cos/tan. Derecede 90'ın katları tam değer verir (sin 180 = 0,
+  /// cos 90 = 0); tan 90 tanımsızdır. Radyanda çok küçük artıklar 0 sayılır.
+  double _trig(double arg, int f) {
+    if (degrees && arg.isFinite) {
+      final q = arg / 90;
+      if (q == q.roundToDouble() && q.abs() < 1e15) {
+        final n = (q.round() % 4 + 4) % 4; // 0: 0°, 1: 90°, 2: 180°, 3: 270°
+        const sinT = [0.0, 1.0, 0.0, -1.0];
+        const cosT = [1.0, 0.0, -1.0, 0.0];
+        if (f == 0) return sinT[n];
+        if (f == 1) return cosT[n];
+        return n.isOdd ? double.infinity : 0.0;
+      }
+    }
+    final x = degrees ? arg * math.pi / 180 : arg;
+    final v = f == 0 ? math.sin(x) : (f == 1 ? math.cos(x) : math.tan(x));
+    if (f == 2 && v.abs() > 1e15) return double.infinity;
+    return v.abs() < 1e-15 ? 0.0 : v;
   }
 
   double _paren() {
@@ -257,6 +279,32 @@ class Expr {
   }
 
   static const _ids = ['asin', 'acos', 'atan', 'sqrt', 'cbrt', 'sin', 'cos', 'tan', 'abs', 'exp', 'log', 'ln', 'pi', 'e', 'x'];
+}
+
+/// Hesap makinesi gösterimi: 10¹⁵'e kadar tam sayılar tam yazılır
+/// (123456789×10000 = 1234567890000); çok büyük/küçük sayılar 10 anlamlı
+/// basamaklı bilimsel gösterimle (1.234567891e+20) yazılır, böylece sonuçla
+/// devam edildiğinde duyarlık kaybolmaz.
+String calcFormat(double v) {
+  if (v.isNaN || v.isInfinite) return '—';
+  if (v == 0) return '0';
+  final a = v.abs();
+  if (a < 1e15 && v == v.roundToDouble()) return v.toStringAsFixed(0);
+  if (a >= 1e15 || a < 1e-6) {
+    var s = v.toStringAsExponential(9);
+    final e = s.indexOf('e');
+    var m = s.substring(0, e).replaceFirst(RegExp(r'0+$'), '');
+    if (m.endsWith('.')) m = m.substring(0, m.length - 1);
+    return '$m${s.substring(e)}';
+  }
+  // 10 anlamlı basamak, sondaki sıfırlar atılır.
+  final digits = (10 - (a >= 1 ? a.toStringAsFixed(0).length : 0)).clamp(0, 15);
+  var s = v.toStringAsFixed(a >= 1 ? digits : 10);
+  if (s.contains('.')) {
+    s = s.replaceFirst(RegExp(r'0+$'), '');
+    if (s.endsWith('.')) s = s.substring(0, s.length - 1);
+  }
+  return s == '-0' ? '0' : s;
 }
 
 class _Tok {
