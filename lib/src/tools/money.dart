@@ -14,6 +14,25 @@ import '../common.dart';
 
 // ------------------------------------------------------------------ döviz
 
+/// Ek kur kaynağının yanıtını (EUR tabanlı, küçük harfli kodlar) üç harfli
+/// büyük kodlara çevirir; geçersiz/sıfır değerleri atar.
+Map<String, double> parseExtraRates(String raw) {
+  try {
+    final j = jsonDecode(raw) as Map<String, Object?>;
+    final m = j['eur'] as Map;
+    final out = <String, double>{};
+    for (final e in m.entries) {
+      final k = '${e.key}';
+      final v = e.value;
+      if (!RegExp(r'^[a-z]{3}$').hasMatch(k) || v is! num || v <= 0 || !v.isFinite) continue;
+      out[k.toUpperCase()] = v.toDouble();
+    }
+    return out;
+  } catch (_) {
+    return const {};
+  }
+}
+
 /// Avrupa Merkez Bankası günlük referans kurları (Frankfurter üzerinden,
 /// anahtarsız). Son başarılı yanıt saklanır; çevrimdışıyken o kullanılır.
 class CurrencyTool extends StatefulWidget {
@@ -29,7 +48,15 @@ class _CurrencyToolState extends State<CurrencyTool> {
     'https://api.frankfurter.dev/v1/latest?base=EUR',
     'https://api.frankfurter.app/latest?from=EUR',
   ];
-  static const source = 'European Central Bank (via frankfurter.dev)';
+
+  /// AMB listesinde olmayan para birimleri (SAR, AED, EGP, RUB, PKR, IRR,
+  /// UAH, BDT, VND, KWD, QAR…) için açık kaynaklı günlük kur derlemesi.
+  /// AMB kurları her zaman önceliklidir; bu kaynak yalnızca eksikleri tamamlar.
+  static const _extraUrls = [
+    'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.min.json',
+    'https://latest.currency-api.pages.dev/v1/currencies/eur.min.json',
+  ];
+  static const source = 'European Central Bank (via frankfurter.dev) · fawazahmed0/exchange-api';
   Map<String, double> _rates = {};
   String? _date;
   bool _cached = false;
@@ -60,12 +87,14 @@ class _CurrencyToolState extends State<CurrencyTool> {
     await _refresh();
   }
 
+  Map<String, double> _extra = {};
+
   bool _apply(String raw, {required bool cached}) {
     try {
       final j = jsonDecode(raw) as Map<String, Object?>;
       final r = (j['rates'] as Map).map((k, v) => MapEntry(k as String, (v as num).toDouble()));
       r['EUR'] = 1.0;
-      _rates = r;
+      _rates = {..._extra, ...r};
       _date = j['date'] as String?;
       _cached = cached;
       return true;
@@ -74,9 +103,19 @@ class _CurrencyToolState extends State<CurrencyTool> {
     }
   }
 
+  bool _applyExtra(String raw) {
+    final e = parseExtraRates(raw);
+    if (e.isEmpty) return false;
+    _extra = e;
+    _rates = {...e, ..._rates};
+    return true;
+  }
+
   Future<void> _refresh() async {
     if (_loading) return;
     setState(() => _loading = true);
+    final extraRaw = await t.store.read('rates_extra');
+    if (extraRaw != null) _applyExtra(extraRaw);
     for (final u in _urls) {
       try {
         final res = await http.get(Uri.parse(u)).timeout(const Duration(seconds: 8));
@@ -86,7 +125,26 @@ class _CurrencyToolState extends State<CurrencyTool> {
         }
       } catch (_) {/* sıradaki adres ya da önbellek */}
     }
+    for (final u in _extraUrls) {
+      try {
+        final res = await http.get(Uri.parse(u)).timeout(const Duration(seconds: 8));
+        if (res.statusCode == 200 && _applyExtra(res.body)) {
+          await t.store.write('rates_extra', res.body);
+          break;
+        }
+      } catch (_) {/* AMB kurlarıyla devam */}
+    }
     if (mounted) setState(() => _loading = false);
+  }
+
+  void _swap() {
+    setState(() {
+      final x = _from;
+      _from = _to;
+      _to = x;
+    });
+    t.store.write('from', _from);
+    t.store.write('to', _to);
   }
 
   double? _convert(double v) {
@@ -123,11 +181,7 @@ class _CurrencyToolState extends State<CurrencyTool> {
               IconButton(
                 tooltip: L(t, 'swap'),
                 icon: const Icon(Icons.swap_horiz_rounded),
-                onPressed: () => setState(() {
-                  final x = _from;
-                  _from = _to;
-                  _to = x;
-                }),
+                onPressed: _swap,
               ),
               Expanded(
                 child: Pick<String>(
@@ -144,7 +198,7 @@ class _CurrencyToolState extends State<CurrencyTool> {
             ]),
             AppResult(
               label: '${_amount.text} $_from =',
-              value: r == null ? '—' : '${formatNumber(r, digits: 4)} $_to',
+              value: r == null ? '—' : '${formatNumber(r, digits: r.abs() >= 1 ? 2 : 4)} $_to',
               lang: t.lang,
               big: true,
             ),

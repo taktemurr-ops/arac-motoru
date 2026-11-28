@@ -17,6 +17,12 @@ class Expr {
   final bool degrees;
   int _i = 0;
   double _x = 0;
+
+  /// Son okunan çarpan bir yüzde ile mi bitti ("10%")?
+  bool _lastPct = false;
+
+  /// Son okunan terim tek başına bir yüzde mi? (200 + 10% = 220 için)
+  bool _termPct = false;
   late final List<_Tok> _t = _lex(src);
 
   Expr(this.src, {this.degrees = false});
@@ -47,7 +53,9 @@ class Expr {
     var v = _term();
     while (_is('+') || _is('-')) {
       final op = _t[_i++].op;
-      final r = _term();
+      var r = _term();
+      // Hesap makinesi alışkanlığı: "200 + 10%" = 220, "200 − 10%" = 180.
+      if (_termPct) r = v * r;
       v = op == '+' ? v + r : v - r;
     }
     return v;
@@ -55,14 +63,18 @@ class Expr {
 
   double _term() {
     var v = _unary();
+    var single = true;
     while (true) {
       if (_is('*') || _is('/')) {
         final op = _t[_i++].op;
         final r = _unary();
         v = op == '*' ? v * r : v / r;
+        single = false;
       } else if (_peek != null && (_peek!.num != null || _peek!.id != null || _is('('))) {
         v = v * _unary();
+        single = false;
       } else {
+        _termPct = single && _lastPct;
         return v;
       }
     }
@@ -84,17 +96,22 @@ class Expr {
     final b = _postfix();
     if (_is('^')) {
       _i++;
-      return math.pow(b, _unary()).toDouble();
+      final v = math.pow(b, _unary()).toDouble();
+      _lastPct = false;
+      return v;
     }
     return b;
   }
 
   double _postfix() {
     var v = _primary();
+    var pct = false;
     while (_is('!') || _is('%')) {
       final op = _t[_i++].op;
       v = op == '!' ? _fact(v) : v / 100;
+      pct = op == '%';
     }
+    _lastPct = pct;
     return v;
   }
 
@@ -105,13 +122,7 @@ class Expr {
       _i++;
       return t.num!;
     }
-    if (t.op == '(') {
-      _i++;
-      final v = _expr();
-      if (!_is(')')) throw const ExprError(')');
-      _i++;
-      return v;
-    }
+    if (t.op == '(') return _paren();
     if (t.id != null) {
       _i++;
       final id = t.id!;
@@ -124,7 +135,8 @@ class Expr {
         case 'x':
           return _x;
       }
-      final arg = _unary();
+      // "sin(30)^2" = (sin 30)²: parantezli bağımsız değişken yalnız parantezi alır.
+      final arg = _is('(') ? _paren() : _unary();
       final k = degrees ? math.pi / 180 : 1.0;
       switch (id) {
         case 'sin':
@@ -156,6 +168,14 @@ class Expr {
       throw ExprError(id);
     }
     throw ExprError(t.op ?? '?');
+  }
+
+  double _paren() {
+    _i++;
+    final v = _expr();
+    if (!_is(')')) throw const ExprError(')');
+    _i++;
+    return v;
   }
 
   static double _fact(double v) {

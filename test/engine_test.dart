@@ -31,6 +31,16 @@ void main() {
     expect(Expr('50%').eval(), 0.5);
     expect(Expr('x^2+1').eval(3), 10);
     expect(Expr.tryEval('2+'), isNull);
+    // Piyasadaki hesap makineleri gibi: toplama/çıkarmada yüzde, soldaki değerin yüzdesidir.
+    expect(Expr('200+10%').eval(), closeTo(220, 1e-9));
+    expect(Expr('200−10%').eval(), closeTo(180, 1e-9));
+    expect(Expr('50×10%').eval(), closeTo(5, 1e-9));
+    expect(Expr('200+(10%)').eval(), closeTo(200.1, 1e-9));
+    // Fonksiyonun parantezli bağımsız değişkeninden sonra gelen üs, sonucun üssüdür.
+    expect(Expr('sin(30)^2', degrees: true).eval(), closeTo(0.25, 1e-12));
+    expect(Expr('√(16)+1').eval(), closeTo(5, 1e-12));
+    expect(Expr('sin 30', degrees: true).eval(), closeTo(0.5, 1e-12));
+    expect(Expr.tryEval('1÷0')!.isFinite, isFalse);
   });
 
   test('Roma rakamı, Mors, tarih farkı', () {
@@ -40,6 +50,23 @@ void main() {
     expect(toMorse('SOS'), '... --- ...');
     expect(fromMorse('... --- ...'), 'SOS');
     expect(dateDiff(DateTime(2000, 2, 29), DateTime(2026, 11, 25)), (26, 8, 27));
+    // Ay sonu: gün sayısı hiçbir zaman eksiye düşmez.
+    expect(dateDiff(DateTime(2026, 1, 31), DateTime(2026, 3, 1)), (0, 1, 1));
+    expect(dateDiff(DateTime(2026, 1, 31), DateTime(2026, 2, 28)), (0, 1, 0));
+    expect(dateDiff(DateTime(2025, 3, 31), DateTime(2026, 3, 30)), (0, 11, 30));
+    expect(dateDiff(DateTime(1990, 6, 15), DateTime(2026, 6, 15)), (36, 0, 0));
+    expect(dateDiff(DateTime(2026, 6, 15), DateTime(1990, 6, 14)), (36, 0, 1));
+  });
+
+  test('ek kur kaynağı: üç harfli kodlar büyük harfe, geçersizler atılır', () {
+    final r = parseExtraRates('{"date":"2026-11-27","eur":{"sar":4.37,"aed":4.28,"1inch":3.1,"usd":1.16,"zzz":0,"bad":"x"}}');
+    expect(r['SAR'], 4.37);
+    expect(r['AED'], 4.28);
+    expect(r['USD'], 1.16);
+    expect(r.containsKey('1INCH'), isFalse);
+    expect(r.containsKey('ZZZ'), isFalse);
+    expect(r.containsKey('BAD'), isFalse);
+    expect(parseExtraRates('not json'), isEmpty);
   });
 
   test('2026 bordro: asgari ücretlinin neti 28.075,50 ₺', () {

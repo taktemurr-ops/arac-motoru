@@ -709,6 +709,11 @@ class _CalendarToolState extends State<CalendarTool> {
         1 => d <= 30 ? _hijriJdn(y, m, d) : null,
         _ => _rumiJdn(y, m, d),
       };
+      // 31 Şubat gibi olmayan tarihler başka bir güne kaymasın: gidiş-dönüş tutmalı.
+      if (j != null) {
+        final back = switch (_src) { 0 => _fromJdn(j), 1 => _hijriFromJdn(j), _ => _rumiFromJdn(j) };
+        if (back != (y, m, d)) j = null;
+      }
     }
     final names = [L(t, 'gregorian'), L(t, 'hijri'), L(t, 'rumi')];
     String weekday = '';
@@ -747,23 +752,26 @@ class _CalendarToolState extends State<CalendarTool> {
 
 // ----------------------------------------------------- yaş ve tarih farkı
 
-/// İki tarih arasındaki yıl, ay, gün farkı.
+/// İki tarih arasındaki yıl, ay, gün farkı. Ay eklenirken gün ayın son
+/// gününe kırpılır (31 Ocak + 1 ay = 28/29 Şubat); kalan günler sayılır.
 (int, int, int) dateDiff(DateTime a, DateTime b) {
   if (b.isBefore(a)) {
     final x = a;
     a = b;
     b = x;
   }
-  var y = b.year - a.year, m = b.month - a.month, d = b.day - a.day;
-  if (d < 0) {
-    m -= 1;
-    d += DateTime(b.year, b.month, 0).day;
+  a = DateTime.utc(a.year, a.month, a.day);
+  b = DateTime.utc(b.year, b.month, b.day);
+  DateTime plus(int months) {
+    final y = a.year + (a.month - 1 + months) ~/ 12, m = (a.month - 1 + months) % 12 + 1;
+    final last = DateTime.utc(y, m + 1, 0).day;
+    return DateTime.utc(y, m, math.min(a.day, last));
   }
-  if (m < 0) {
-    y -= 1;
-    m += 12;
-  }
-  return (y, m, d);
+
+  var months = (b.year - a.year) * 12 + b.month - a.month;
+  if (months > 0 && plus(months).isAfter(b)) months--;
+  final d = b.difference(plus(months)).inDays;
+  return (months ~/ 12, months % 12, d);
 }
 
 class AgeTool extends StatefulWidget {

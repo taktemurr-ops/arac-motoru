@@ -37,6 +37,10 @@ class _CalculatorToolState extends State<CalculatorTool> {
     });
   }
 
+  /// "=" sonrası: yeni bir sayı yazılırsa sonuç yerine yeni ifade başlar,
+  /// işlem tuşu basılırsa sonuçla devam edilir (yaygın hesap makinesi davranışı).
+  bool _done = false;
+
   void _press(String k) {
     setState(() {
       switch (k) {
@@ -46,18 +50,27 @@ class _CalculatorToolState extends State<CalculatorTool> {
           if (_expr.isNotEmpty) _expr = _expr.substring(0, _expr.length - 1);
         case '=':
           final v = Expr.tryEval(_expr, degrees: _deg);
-          if (v != null) {
+          if (v != null && v.isFinite) {
             final line = '$_expr = ${formatNumber(v, digits: 10)}';
             _history.insert(0, line);
             if (_history.length > 30) _history = _history.sublist(0, 30);
             t.store.writeStrings('history', _history);
             _expr = formatNumber(v, digits: 10);
+            _done = true;
+            _preview = '';
+            return;
           }
+        case '':
+          break;
         default:
+          final startsNew = !'÷×−+^%!)'.contains(k[0]);
+          if (_done && startsNew) _expr = '';
           _expr += k;
       }
+      _done = false;
       final v = Expr.tryEval(_expr, degrees: _deg);
-      _preview = v == null || _expr.isEmpty ? '' : formatNumber(v, digits: 10);
+      // Sıfıra bölme gibi tanımsız sonuçlar açıkça belirtilir.
+      _preview = _expr.isEmpty || v == null ? '' : (v.isFinite ? formatNumber(v, digits: 10) : L(t, 'invalid'));
     });
   }
 
