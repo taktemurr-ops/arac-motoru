@@ -31,6 +31,48 @@ String bytes(int b) {
 
 // ---------------------------------------------------------- dosya yöneticisi
 
+
+/// Cihaz bilgisi alan adlarının görünen karşılıkları (33 dil; sıra tx.dart ile aynı).
+const Map<String, List<String>> _kDevL = {
+  'manufacturer': ['Üretici', 'Manufacturer', 'Hersteller', 'Fabricante', 'Fabricant', 'الشركة المصنعة', 'سازنده', 'יצרן', 'مینوفیکچرر', 'Производитель', 'Виробник', 'Producent', 'Výrobce', 'Producător', 'Gyártó', 'Κατασκευαστής', 'Produttore', 'Fabricante', 'Fabrikant', 'Tillverkare', 'Producent', 'Produsent', 'Valmistaja', 'メーカー', '제조사', '制造商', 'निर्माता', 'নির্মাতা', 'Produsen', 'Pengilang', 'ผู้ผลิต', 'Nhà sản xuất', 'Gumawa'],
+  'brand': ['Marka', 'Brand', 'Marke', 'Marca', 'Marque', 'العلامة التجارية', 'برند', 'מותג', 'برانڈ', 'Бренд', 'Бренд', 'Marka', 'Značka', 'Marcă', 'Márka', 'Μάρκα', 'Marca', 'Marca', 'Merk', 'Märke', 'Mærke', 'Merke', 'Merkki', 'ブランド', '브랜드', '品牌', 'ब्रांड', 'ব্র্যান্ড', 'Merek', 'Jenama', 'แบรนด์', 'Thương hiệu', 'Brand'],
+  'model': ['Model', 'Model', 'Modell', 'Modelo', 'Modèle', 'الطراز', 'مدل', 'דגם', 'ماڈل', 'Модель', 'Модель', 'Model', 'Model', 'Model', 'Modell', 'Μοντέλο', 'Modello', 'Modelo', 'Model', 'Modell', 'Model', 'Modell', 'Malli', 'モデル', '모델', '型号', 'मॉडल', 'মডেল', 'Model', 'Model', 'รุ่น', 'Mẫu máy', 'Modelo'],
+  'name': ['Ad', 'Name', 'Name', 'Nombre', 'Nom', 'الاسم', 'نام', 'שם', 'نام', 'Название', 'Назва', 'Nazwa', 'Název', 'Nume', 'Név', 'Όνομα', 'Nome', 'Nome', 'Naam', 'Namn', 'Navn', 'Navn', 'Nimi', '名前', '이름', '名称', 'नाम', 'নাম', 'Nama', 'Nama', 'ชื่อ', 'Tên', 'Pangalan'],
+  'device': ['Cihaz', 'Device', 'Gerät', 'Dispositivo', 'Appareil', 'الجهاز', 'دستگاه', 'מכשיר', 'ڈیوائس', 'Устройство', 'Пристрій', 'Urządzenie', 'Zařízení', 'Dispozitiv', 'Eszköz', 'Συσκευή', 'Dispositivo', 'Dispositivo', 'Apparaat', 'Enhet', 'Enhed', 'Enhet', 'Laite', '端末', '기기', '设备', 'डिवाइस', 'ডিভাইস', 'Perangkat', 'Peranti', 'อุปกรณ์', 'Thiết bị', 'Device'],
+  'product': ['Ürün', 'Product', 'Produkt', 'Producto', 'Produit', 'المنتج', 'محصول', 'מוצר', 'پروڈکٹ', 'Продукт', 'Продукт', 'Produkt', 'Produkt', 'Produs', 'Termék', 'Προϊόν', 'Prodotto', 'Produto', 'Product', 'Produkt', 'Produkt', 'Produkt', 'Tuote', '製品', '제품', '产品', 'उत्पाद', 'পণ্য', 'Produk', 'Produk', 'ผลิตภัณฑ์', 'Sản phẩm', 'Produkto'],
+  'systemName': ['Sistem adı', 'System name', 'Systemname', 'Nombre del sistema', 'Nom du système', 'اسم النظام', 'نام سیستم', 'שם המערכת', 'سسٹم کا نام', 'Название системы', 'Назва системи', 'Nazwa systemu', 'Název systému', 'Numele sistemului', 'Rendszer neve', 'Όνομα συστήματος', 'Nome del sistema', 'Nome do sistema', 'Systeemnaam', 'Systemnamn', 'Systemnavn', 'Systemnavn', 'Järjestelmän nimi', 'システム名', '시스템 이름', '系统名称', 'सिस्टम का नाम', 'সিস্টেমের নাম', 'Nama sistem', 'Nama sistem', 'ชื่อระบบ', 'Tên hệ thống', 'Pangalan ng system'],
+  'systemVersion': ['Sistem sürümü', 'System version', 'Systemversion', 'Versión del sistema', 'Version du système', 'إصدار النظام', 'نسخهٔ سیستم', 'גרסת המערכת', 'سسٹم ورژن', 'Версия системы', 'Версія системи', 'Wersja systemu', 'Verze systému', 'Versiunea sistemului', 'Rendszerverzió', 'Έκδοση συστήματος', 'Versione del sistema', 'Versão do sistema', 'Systeemversie', 'Systemversion', 'Systemversion', 'Systemversjon', 'Järjestelmäversio', 'システムバージョン', '시스템 버전', '系统版本', 'सिस्टम वर्शन', 'সিস্টেম সংস্করণ', 'Versi sistem', 'Versi sistem', 'เวอร์ชันระบบ', 'Phiên bản hệ thống', 'Bersyon ng system'],
+  'browserName': ['Tarayıcı', 'Browser', 'Browser', 'Navegador', 'Navigateur', 'المتصفح', 'مرورگر', 'דפדפן', 'براؤزر', 'Браузер', 'Браузер', 'Przeglądarka', 'Prohlížeč', 'Browser', 'Böngésző', 'Πρόγραμμα περιήγησης', 'Browser', 'Navegador', 'Browser', 'Webbläsare', 'Browser', 'Nettleser', 'Selain', 'ブラウザ', '브라우저', '浏览器', 'ब्राउज़र', 'ব্রাউজার', 'Peramban', 'Pelayar', 'เบราว์เซอร์', 'Trình duyệt', 'Browser'],
+  'platform': ['Platform', 'Platform', 'Plattform', 'Plataforma', 'Plateforme', 'المنصة', 'پلتفرم', 'פלטפורמה', 'پلیٹ فارم', 'Платформа', 'Платформа', 'Platforma', 'Platforma', 'Platformă', 'Platform', 'Πλατφόρμα', 'Piattaforma', 'Plataforma', 'Platform', 'Plattform', 'Platform', 'Plattform', 'Alusta', 'プラットフォーム', '플랫폼', '平台', 'प्लेटफ़ॉर्म', 'প্ল্যাটফর্ম', 'Platform', 'Platform', 'แพลตฟอร์ม', 'Nền tảng', 'Platform'],
+  'hardware': ['Donanım', 'Hardware', 'Hardware', 'Hardware', 'Matériel', 'العتاد', 'سخت‌افزار', 'חומרה', 'ہارڈویئر', 'Оборудование', 'Апаратне забезпечення', 'Sprzęt', 'Hardware', 'Hardware', 'Hardver', 'Υλικό', 'Hardware', 'Hardware', 'Hardware', 'Hårdvara', 'Hardware', 'Maskinvare', 'Laitteisto', 'ハードウェア', '하드웨어', '硬件', 'हार्डवेयर', 'হার্ডওয়্যার', 'Perangkat keras', 'Perkakasan', 'ฮาร์ดแวร์', 'Phần cứng', 'Hardware'],
+  'isPhysicalDevice': ['Fiziksel cihaz', 'Physical device', 'Physisches Gerät', 'Dispositivo físico', 'Appareil physique', 'جهاز فعلي', 'دستگاه فیزیکی', 'מכשיר פיזי', 'فزیکل ڈیوائس', 'Физическое устройство', 'Фізичний пристрій', 'Urządzenie fizyczne', 'Fyzické zařízení', 'Dispozitiv fizic', 'Fizikai eszköz', 'Φυσική συσκευή', 'Dispositivo fisico', 'Dispositivo físico', 'Fysiek apparaat', 'Fysisk enhet', 'Fysisk enhed', 'Fysisk enhet', 'Fyysinen laite', '実機', '실제 기기', '实体设备', 'भौतिक डिवाइस', 'ভৌত ডিভাইস', 'Perangkat fisik', 'Peranti fizikal', 'อุปกรณ์จริง', 'Thiết bị thật', 'Pisikal na device'],
+  'numberOfCores': ['Çekirdek sayısı', 'CPU cores', 'CPU-Kerne', 'Núcleos de CPU', 'Cœurs du processeur', 'أنوية المعالج', 'هسته‌های پردازنده', 'ליבות מעבד', 'سی پی یو کورز', 'Ядра ЦП', 'Ядра ЦП', 'Rdzenie CPU', 'Jádra CPU', 'Nuclee CPU', 'CPU-magok', 'Πυρήνες CPU', 'Core CPU', 'Núcleos de CPU', 'CPU-kernen', 'CPU-kärnor', 'CPU-kerner', 'CPU-kjerner', 'Suoritinytimet', 'CPUコア数', 'CPU 코어', 'CPU 核心数', 'सीपीयू कोर', 'সিপিইউ কোর', 'Inti CPU', 'Teras CPU', 'คอร์ CPU', 'Số nhân CPU', 'Mga core ng CPU'],
+  'computerName': ['Bilgisayar adı', 'Computer name', 'Computername', 'Nombre del equipo', 'Nom de l\'ordinateur', 'اسم الحاسوب', 'نام رایانه', 'שם המחשב', 'کمپیوٹر کا نام', 'Имя компьютера', 'Ім\'я комп\'ютера', 'Nazwa komputera', 'Název počítače', 'Numele computerului', 'Számítógép neve', 'Όνομα υπολογιστή', 'Nome del computer', 'Nome do computador', 'Computernaam', 'Datornamn', 'Computernavn', 'Datamaskinnavn', 'Tietokoneen nimi', 'コンピューター名', '컴퓨터 이름', '计算机名', 'कंप्यूटर का नाम', 'কম্পিউটারের নাম', 'Nama komputer', 'Nama komputer', 'ชื่อคอมพิวเตอร์', 'Tên máy tính', 'Pangalan ng computer'],
+  'osRelease': ['İşletim sistemi sürümü', 'OS release', 'OS-Version', 'Versión del SO', 'Version de l\'OS', 'إصدار نظام التشغيل', 'نسخهٔ سیستم‌عامل', 'גרסת מערכת ההפעלה', 'او ایس ورژن', 'Версия ОС', 'Версія ОС', 'Wersja systemu', 'Verze OS', 'Versiune SO', 'OS-kiadás', 'Έκδοση ΛΣ', 'Versione del SO', 'Versão do SO', 'OS-versie', 'OS-version', 'OS-version', 'OS-versjon', 'Käyttöjärjestelmän versio', 'OSリリース', 'OS 릴리스', '系统发行版', 'ओएस रिलीज़', 'ওএস রিলিজ', 'Rilis OS', 'Keluaran OS', 'รุ่น OS', 'Bản phát hành HĐH', 'Release ng OS'],
+  'majorVersion': ['Ana sürüm', 'Major version', 'Hauptversion', 'Versión principal', 'Version majeure', 'الإصدار الرئيسي', 'نسخهٔ اصلی', 'גרסה ראשית', 'مرکزی ورژن', 'Основная версия', 'Основна версія', 'Wersja główna', 'Hlavní verze', 'Versiune majoră', 'Főverzió', 'Κύρια έκδοση', 'Versione principale', 'Versão principal', 'Hoofdversie', 'Huvudversion', 'Hovedversion', 'Hovedversjon', 'Pääversio', 'メジャーバージョン', '주 버전', '主版本', 'मुख्य वर्शन', 'প্রধান সংস্করণ', 'Versi utama', 'Versi utama', 'เวอร์ชันหลัก', 'Phiên bản chính', 'Pangunahing bersyon'],
+  'yes': ['Evet', 'Yes', 'Ja', 'Sí', 'Oui', 'نعم', 'بله', 'כן', 'ہاں', 'Да', 'Так', 'Tak', 'Ano', 'Da', 'Igen', 'Ναι', 'Sì', 'Sim', 'Ja', 'Ja', 'Ja', 'Ja', 'Kyllä', 'はい', '예', '是', 'हाँ', 'হ্যাঁ', 'Ya', 'Ya', 'ใช่', 'Có', 'Oo'],
+  'no': ['Hayır', 'No', 'Nein', 'No', 'Non', 'لا', 'خیر', 'לא', 'نہیں', 'Нет', 'Ні', 'Nie', 'Ne', 'Nu', 'Nem', 'Όχι', 'No', 'Não', 'Nee', 'Nej', 'Nej', 'Nei', 'Ei', 'いいえ', '아니요', '否', 'नहीं', 'না', 'Tidak', 'Tidak', 'ไม่ใช่', 'Không', 'Hindi'],
+};
+
+/// Platform adlarının doğru yazılışı.
+const Map<String, String> _kPlatformNames = {
+  'android': 'Android', 'ios': 'iOS', 'macos': 'macOS', 'windows': 'Windows', 'linux': 'Linux', 'fuchsia': 'Fuchsia',
+};
+
+/// Ham değeri gösterime hazırlar: true/false → Evet/Hayır, platform adları doğru yazılır,
+/// küçük harfle başlayan değerin ilk harfi büyütülür ("iPhone" gibi bilinçli yazımlar korunur).
+String _devValue(ToolContext t, String v) {
+  if (v == 'true') return t.t(_kDevL['yes']!);
+  if (v == 'false') return t.t(_kDevL['no']!);
+  final p = _kPlatformNames[v.toLowerCase()];
+  if (p != null) return p;
+  if (v.isEmpty) return v;
+  final c = v[0];
+  if (c != c.toLowerCase() || c == c.toUpperCase()) return v;
+  if (v.length > 1 && v[1] != v[1].toLowerCase()) return v;
+  return '${c.toUpperCase()}${v.substring(1)}';
+}
+
 class FilesTool extends StatefulWidget {
   final ToolContext t;
   const FilesTool(this.t, {super.key});
@@ -233,7 +275,7 @@ class _DeviceInfoToolState extends State<DeviceInfoTool> {
     for (final k in keys) {
       final v = _info[k];
       if (v == null || '$v'.isEmpty) continue;
-      out.add((k, '$v'.split('.').last));
+      out.add((t.t(_kDevL[k] ?? [k]), _devValue(t, '$v'.split('.').last)));
     }
     final ver = _info['version'];
     if (ver is Map) {
@@ -283,7 +325,7 @@ class _DeviceInfoToolState extends State<DeviceInfoTool> {
       AppHeading(L(t, 'device'), icon: Icons.memory_rounded),
       AppPanel(
         child: Column(children: [
-          AppResult(label: L(t, 'system'), value: kIsWeb ? 'Web' : defaultTargetPlatform.name, lang: t.lang),
+          AppResult(label: L(t, 'system'), value: kIsWeb ? 'Web' : _devValue(t, defaultTargetPlatform.name), lang: t.lang),
           for (final (k, v) in _rows()) AppResult(label: k, value: v, lang: t.lang),
         ]),
       ),

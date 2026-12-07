@@ -843,10 +843,10 @@ class _AgeToolState extends State<AgeTool> {
       AppPanel(
         child: Column(children: [
           AppResult(label: L(t, 'result'), value: '$y ${L(t, 'years')} $m ${L(t, 'months')} $d ${L(t, 'days')}', lang: t.lang),
-          AppResult(label: L(t, 'days'), value: '$days', lang: t.lang),
-          AppResult(label: L(t, 'weeks'), value: '${days ~/ 7}', lang: t.lang),
-          AppResult(label: L(t, 'months'), value: '${y * 12 + m}', lang: t.lang),
-          AppResult(label: L(t, 'hours'), value: '${days * 24}', lang: t.lang),
+          AppResult(label: Lcap(t, 'days'), value: '$days', lang: t.lang),
+          AppResult(label: Lcap(t, 'weeks'), value: '${days ~/ 7}', lang: t.lang),
+          AppResult(label: Lcap(t, 'months'), value: '${y * 12 + m}', lang: t.lang),
+          AppResult(label: Lcap(t, 'hours'), value: '${days * 24}', lang: t.lang),
           AppResult(label: L(t, 'next_birthday'), value: '${(next.difference(b).inHours / 24).round()} ${L(t, 'days')}', lang: t.lang),
         ]),
       ),
