@@ -170,16 +170,12 @@ class _QrScanToolState extends State<QrScanTool> {
   bool _asked = false;
   String? _last;
   String? _format;
-  List<String> _history = [];
 
   ToolContext get t => widget.t;
 
   @override
   void initState() {
     super.initState();
-    t.store.readStrings('history').then((h) {
-      if (mounted) setState(() => _history = h);
-    });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final ok = await rationaleOnce(context, t, 'camera', Icons.qr_code_scanner_rounded);
       if (!mounted) return;
@@ -206,11 +202,7 @@ class _QrScanToolState extends State<QrScanTool> {
     setState(() {
       _last = v;
       _format = b.format.name.toUpperCase();
-      _history.remove(v);
-      _history.insert(0, v);
-      if (_history.length > 50) _history = _history.sublist(0, 50);
     });
-    t.store.writeStrings('history', _history);
   }
 
   bool _isUrl(String v) => v.startsWith('http://') || v.startsWith('https://');
@@ -255,26 +247,6 @@ class _QrScanToolState extends State<QrScanTool> {
           ),
         ),
       if (_last != null) _resultCard(_last!),
-      if (_history.isNotEmpty) ...[
-        AppHeading(L(t, 'history'), icon: Icons.history_rounded),
-        for (final h in _history.take(20))
-          ListTile(
-            dense: true,
-            leading: Icon(_isUrl(h) ? Icons.link_rounded : Icons.qr_code_2_rounded),
-            title: Text(h, maxLines: 2, overflow: TextOverflow.ellipsis),
-            onTap: () => setState(() {
-              _last = h;
-              _format = null;
-            }),
-          ),
-        TextButton(
-          onPressed: () {
-            setState(() => _history = []);
-            t.store.writeStrings('history', const []);
-          },
-          child: Text(L(t, 'clear')),
-        ),
-      ],
     ]);
   }
 }

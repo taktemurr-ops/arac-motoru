@@ -116,7 +116,6 @@ class _NfcToolState extends State<NfcTool> {
   String? _status;
   _TagInfo? _info;
   final _textCtl = TextEditingController();
-  final List<Map<String, Object?>> _history = [];
 
   ToolContext get t => widget.t;
   bool get _android => defaultTargetPlatform == TargetPlatform.android;
@@ -127,9 +126,6 @@ class _NfcToolState extends State<NfcTool> {
   void initState() {
     super.initState();
     unawaited(_check());
-    t.store.readList('history').then((l) {
-      if (mounted) setState(() => _history.addAll(l));
-    });
   }
 
   Future<void> _check() async {
@@ -243,16 +239,6 @@ class _NfcToolState extends State<NfcTool> {
       _info = info;
       _status = info.ndef ? null : L(t, 'no_ndef');
     });
-    if (info.items.isNotEmpty || info.id.isNotEmpty) {
-      _history.insert(0, {
-        'at': DateTime.now().toIso8601String(),
-        'id': info.id,
-        'v': info.items.isEmpty ? '' : info.items.first.value,
-      });
-      if (_history.length > 30) _history.removeLast();
-      await t.store.writeList('history', _history);
-      if (mounted) setState(() {});
-    }
   }
 
   Future<void> _write(NfcTag tag, String value) async {
@@ -378,27 +364,6 @@ class _NfcToolState extends State<NfcTool> {
       if (_scanning) const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator())),
       if (_status != null) AppInfoCard(_status!, icon: Icons.contactless_rounded),
       if (_info != null && !_writeMode) _infoPanel(_info!),
-      if (_history.isNotEmpty && !_writeMode) ...[
-        AppHeading(L(t, 'history'), icon: Icons.history_rounded),
-        for (final h in _history)
-          ListTile(
-            dense: true,
-            leading: const Icon(Icons.contactless_outlined),
-            title: Text('${h['v'] ?? ''}'.isEmpty ? '${h['id']}' : '${h['v']}', maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: Text('${h['id']} · ${'${h['at']}'.replaceFirst('T', ' ').split('.').first}'),
-          ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: OutlinedButton.icon(
-            icon: const Icon(Icons.delete_sweep_rounded),
-            label: Text(L(t, 'clear')),
-            onPressed: () async {
-              setState(_history.clear);
-              await t.store.writeList('history', _history);
-            },
-          ),
-        ),
-      ],
     ]);
   }
 }

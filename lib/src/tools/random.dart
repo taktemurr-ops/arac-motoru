@@ -38,7 +38,6 @@ class _DiceToolState extends State<DiceTool> {
   final _min = TextEditingController(text: '1');
   final _max = TextEditingController(text: '100');
   int? _number;
-  final List<String> _log = [];
 
   @override
   void dispose() {
@@ -49,22 +48,17 @@ class _DiceToolState extends State<DiceTool> {
 
   void _go() {
     HapticFeedback.mediumImpact();
-    final t = widget.t;
     setState(() {
       switch (_mode) {
         case 0:
           _dice = List.generate(_count, (_) => _rng.nextInt(6) + 1);
-          _log.insert(0, '${_dice.join(' + ')} = ${_dice.reduce((a, b) => a + b)}');
         case 1:
           _heads = _rng.nextBool();
-          _log.insert(0, L(t, _heads! ? 'heads' : 'tails'));
         default:
           final a = int.tryParse(_min.text.trim()) ?? 1, b = int.tryParse(_max.text.trim()) ?? 100;
           final lo = math.min(a, b), hi = math.max(a, b);
           _number = lo + _rng.nextInt(hi - lo + 1);
-          _log.insert(0, '$_number');
       }
-      if (_log.length > 20) _log.removeLast();
     });
   }
 
@@ -131,8 +125,6 @@ class _DiceToolState extends State<DiceTool> {
         padding: const EdgeInsets.all(16),
         child: AppButton(label: L(t, _mode == 2 ? 'generate' : 'roll'), icon: Icons.casino_rounded, onPressed: _go),
       ),
-      if (_log.isNotEmpty) AppHeading(L(t, 'history'), icon: Icons.history_rounded),
-      for (final l in _log) ListTile(dense: true, title: Text(l, style: const TextStyle(color: Colors.white70))),
     ]);
   }
 }

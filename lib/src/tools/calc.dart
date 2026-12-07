@@ -25,17 +25,8 @@ class _CalculatorToolState extends State<CalculatorTool> {
   String _expr = '';
   String _preview = '';
   bool _deg = true;
-  List<String> _history = [];
 
   ToolContext get t => widget.t;
-
-  @override
-  void initState() {
-    super.initState();
-    t.store.readStrings('history').then((h) {
-      if (mounted) setState(() => _history = h);
-    });
-  }
 
   /// "=" sonrası: yeni bir sayı yazılırsa sonuç yerine yeni ifade başlar,
   /// işlem tuşu basılırsa sonuçla devam edilir (yaygın hesap makinesi davranışı).
@@ -51,10 +42,6 @@ class _CalculatorToolState extends State<CalculatorTool> {
         case '=':
           final v = Expr.tryEval(_expr, degrees: _deg);
           if (v != null && v.isFinite) {
-            final line = '$_expr = ${calcFormat(v)}';
-            _history.insert(0, line);
-            if (_history.length > 30) _history = _history.sublist(0, 30);
-            t.store.writeStrings('history', _history);
             _expr = calcFormat(v);
             _done = true;
             _preview = '';
@@ -149,22 +136,6 @@ class _CalculatorToolState extends State<CalculatorTool> {
           if (!widget.scientific) Row(children: [key('⌫')]),
         ])),
       ),
-      if (_history.isNotEmpty) ...[
-        AppHeading(L(t, 'history'), icon: Icons.history_rounded),
-        for (final h in _history.take(10))
-          ListTile(
-            dense: true,
-            title: Text(localizeDecimal(h), textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.white70)),
-            onTap: () => setState(() => _expr = h.split(' = ').last),
-          ),
-        TextButton(
-          onPressed: () {
-            setState(() => _history = []);
-            t.store.writeStrings('history', const []);
-          },
-          child: Text(L(t, 'clear')),
-        ),
-      ],
     ]);
   }
 }
