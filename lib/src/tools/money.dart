@@ -488,6 +488,8 @@ class _SalaryToolState extends State<SalaryTool> {
               ),
             const Divider(),
             AppResult(label: '${L(t, 'net')} · ${L(t, 'annual')}', value: money(months.fold(0.0, (a, m) => a + m.net)), lang: t.lang),
+            // Yıllık net toplamın 12'ye bölümü: aylara eşit dağıtılmış ortalama net maaş.
+            AppResult(label: '${L(t, 'net')} · ${L(t, 'month')} (${L(t, 'annual')} ÷ 12)', value: money(months.fold(0.0, (a, m) => a + m.net) / 12), lang: t.lang, big: true),
           ]),
         ),
       ],
